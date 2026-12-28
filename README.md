@@ -5,6 +5,7 @@ Bekijkt massaspectra uit GC-MS en LC-MS en zoekt welke spectra uit open biblioth
 *English: shows mass spectra from GC-MS and LC-MS and compares them with open libraries. Use the English button at the top right.*
 
 <!-- screenshots:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png"><img src="docs/screenshots/overview.png" alt="Het voorbeeld in Massaspectrumviewer" width="1200"></picture>
 <!-- screenshots:end -->
 
 ## Gebruiken
