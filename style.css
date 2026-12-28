@@ -1,0 +1,117 @@
+/* A spectrum above the line, the library below it. The page has two inks for that: the measured one and the library one. Everything else is graphite. */
+:root { color-scheme:light dark;
+  --sheet:light-dark(#fff,#15181d); --desk:light-dark(#e9ebef,#0d0f13); --panel:light-dark(#f6f7f9,#1e2229);
+  --ink:light-dark(#1b1f27,#e8eaee); --dim:light-dark(#596070,#a2a9b8); --rule:light-dark(#d4d8e0,#333945);
+  --up:light-dark(#0a4fa8,#7db4ff); --down:light-dark(#c03500,#ff9a66); --up-ink:light-dark(#fff,#071a33); --up-2:light-dark(#073b80,#a9cdff);
+  --wash:light-dark(#0a4fa826,#7db4ff33); --back:light-dark(#59607033,#a2a9b833);
+  --warn:light-dark(#8a2f00,#ffb48c); --warn-wash:light-dark(#fce8dd,#3a2115);
+  --din:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif }
+:root[data-theme=light] { color-scheme:light }
+:root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--desk); font:15px/1.45 "Segoe UI",system-ui,sans-serif }
+[hidden] { display:none !important }
+h1, h2, h3 { font-family:var(--din); margin:0; line-height:1.15; font-weight:600; overflow-wrap:anywhere }
+h1 { font-size:1.3rem }
+h2 { font-size:1.25rem }
+h3 { font-size:1.05rem; margin:1.1rem 0 .3rem }
+p { margin:0; max-width:72ch }
+a { color:var(--up) }
+button, .file, select, input[type=text], input[type=search], textarea { font:inherit; min-height:36px; padding:.25rem .7rem; border:1px solid var(--rule); border-radius:3px; background:var(--sheet); color:var(--ink) }
+input[type=text], input[type=search], textarea, select { min-width:0; width:100% }
+textarea { font-family:ui-monospace,Consolas,monospace; resize:vertical }
+button, .file, select { cursor:pointer }
+button:hover, .file:hover { border-color:var(--up) }
+button:disabled { color:var(--dim); cursor:not-allowed; border-style:dashed; background:none }
+.act { background:var(--up); border-color:var(--up); color:var(--up-ink); font-weight:600 }
+.act:hover { background:var(--up-2) }
+:focus-visible, .file:focus-within { outline:3px solid light-dark(#0a4fa880,#7db4ff99); outline-offset:2px }
+.file { position:relative; display:inline-flex; align-items:center }
+.file input { position:absolute; opacity:0; width:1px; height:1px }
+.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.dim { color:var(--dim) }
+.warn { color:var(--warn) }
+.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+.check { display:flex; gap:.5rem; align-items:center; min-height:32px; cursor:pointer }
+input[type=checkbox] { width:1.1rem; height:1.1rem; margin:0; flex:none; accent-color:var(--up) }
+.field { display:grid; gap:.15rem; min-width:0; align-content:end }
+.field > span, legend { font-size:.86rem; color:var(--dim); padding:0 }
+.grow { flex:1 1 12rem }
+.short { width:6.5rem }
+fieldset { border:0; margin:0; padding:0; min-width:0 }
+.pair { display:flex; gap:.4rem; align-items:center }
+.pair input { width:5.2rem }
+.switch label { display:inline-block; position:relative; cursor:pointer }
+.switch input { position:absolute; opacity:0 }
+.switch span { display:inline-block; min-height:36px; padding:.4rem .7rem; border:1px solid var(--rule); background:var(--sheet) }
+.switch label:first-of-type span { border-radius:3px 0 0 3px }
+.switch label:last-of-type span { border-radius:0 3px 3px 0; border-left:0 }
+.switch input:checked + span { background:var(--ink); color:var(--sheet); border-color:var(--ink) }
+.switch input:focus-visible + span { outline:3px solid light-dark(#0a4fa880,#7db4ff99) }
+.tools { display:flex; flex-wrap:wrap; gap:.55rem .8rem; align-items:end; padding-bottom:.7rem }
+
+header { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; align-items:center; padding:.6rem 1rem }
+header .open { flex:1 }
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.5rem 1rem; background:var(--warn-wash) }
+#update p { flex:1 1 18rem }
+#status:not(:empty) { padding:0 1rem .5rem; max-width:none }
+#errors { margin:0 1rem .6rem; padding:.6rem 1rem .6rem 2rem; background:var(--warn-wash); color:var(--warn); border-radius:3px; max-height:11rem; overflow:auto }
+
+#start { background:var(--sheet); display:grid; grid-template-columns:minmax(0,1.5fr) minmax(18rem,1fr); gap:1.5rem clamp(1.5rem,4vw,4rem); align-items:center; padding:clamp(1rem,3vw,2.5rem) }
+#start h2 { font-size:clamp(1.9rem,3.6vw,3rem) }
+.pitch { display:grid; gap:1.1rem }
+#hero svg, #chart svg, #totalChart svg, #preview svg { display:block; width:100%; height:auto }
+
+#work { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(20rem,1fr); grid-template-areas:"run hits" "spectrum hits"; grid-template-rows:auto 1fr; gap:1px; background:var(--rule); border-block:1px solid var(--rule) }
+#work section { background:var(--sheet); padding:.9rem 1rem; min-width:0 }
+#run { grid-area:run } #spectrum { grid-area:spectrum } #hits { grid-area:hits }
+#total, #plot { position:relative; touch-action:pan-y; user-select:none; cursor:crosshair }
+.band { position:absolute; top:0; bottom:0; background:var(--wash); pointer-events:none }
+#tip { position:absolute; pointer-events:none; background:var(--ink); color:var(--sheet); padding:.25rem .55rem; border-radius:3px; font-size:.88rem; white-space:pre-line; max-width:15rem }
+#spectrum > .field { margin-top:.5rem }
+#credit { margin-top:.4rem; overflow-wrap:anywhere }
+
+#hits { display:grid; align-content:start; gap:.4rem }
+#hits .tools { padding-bottom:.2rem }
+#hits > button { justify-self:start }
+.scroll { overflow:auto }
+#listBox { max-height:30rem; border-block:1px solid var(--rule) }
+table { border-collapse:collapse; width:100% }
+th, td { text-align:left; padding:.3rem .5rem; vertical-align:top; font-weight:400 }
+thead th { position:sticky; top:0; background:var(--sheet); font-size:.86rem; color:var(--dim); box-shadow:0 1px var(--rule); z-index:1 }
+thead th.n, td.n { text-align:right }
+tbody tr { cursor:pointer; border-top:1px solid var(--rule) }
+tbody tr:hover { background:var(--panel) }
+tbody tr[aria-selected=true] { background:light-dark(#fbe9e1,#3a2115) }
+tbody button { all:unset; cursor:pointer; font-weight:600; overflow-wrap:anywhere }
+tbody button:focus-visible { outline:3px solid light-dark(#0a4fa880,#7db4ff99) }
+tr[aria-selected=true] button { color:var(--down) }
+tbody small { display:block; color:var(--dim); font-size:.86rem; overflow-wrap:anywhere }
+td.big { font-family:var(--din); font-size:1.15rem }
+
+#shelf { padding:1.1rem 1rem 1.5rem; display:grid; gap:.7rem; justify-items:start }
+#libraries { list-style:none; margin:0; padding:0; width:100%; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr)); gap:.6rem }
+#libraries li { background:var(--sheet); border:1px solid var(--rule); border-left:4px solid var(--rule); border-radius:3px; padding:.6rem .8rem; display:grid; gap:.35rem; align-content:start }
+#libraries li.on { border-left-color:var(--down) }
+#libraries .check { font-weight:600; min-height:0; align-items:start; overflow-wrap:anywhere }
+
+#hint { position:fixed; inset:0; display:grid; place-items:center; background:light-dark(#ffffffd9,#0d0f13d9); font:600 1.8rem var(--din); z-index:9; border:4px dashed var(--up) }
+dialog { border:1px solid var(--rule); border-radius:4px; background:var(--sheet); color:var(--ink); padding:1.2rem 1.4rem; max-width:min(50rem,94vw); max-height:92vh; overflow:auto }
+dialog::backdrop { background:#0008 }
+dialog form { margin-top:1rem }
+dialog ul { padding-left:1.2rem; margin:.2rem 0 }
+dialog li { margin:.25rem 0; max-width:75ch }
+#paper { width:34rem }
+#paper .field { margin-top:.7rem }
+#export { max-width:min(76rem,96vw) }
+.export { display:grid; grid-template-columns:minmax(0,1fr) 18rem; gap:1.2rem; margin-top:.8rem }
+#preview { background:#fff; border:1px solid var(--rule); align-self:start }
+.options { display:grid; gap:.7rem; align-content:start }
+.options .short { width:5rem }
+
+@media (max-width:900px) {
+  #work { grid-template-columns:minmax(0,1fr); grid-template-areas:"run" "spectrum" "hits"; grid-template-rows:none }
+  #start, .export { grid-template-columns:minmax(0,1fr) }
+  .pitch { order:-1 }
+}
+@media (pointer:coarse) { button, .file, select, input[type=text], input[type=search], .switch span { min-height:44px } .switch span { padding-top:.6rem } tbody button { all:unset } }

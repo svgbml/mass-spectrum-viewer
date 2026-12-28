@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP -->
+<title>Massaspectrumviewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 data-t="app"></h1>
+  <div class="row open">
+    <label class="file act"><span data-t="choose"></span><input type="file" id="files" multiple></label>
+    <button type="button" id="paste" data-t="paste"></button>
+    <button type="button" id="clear" data-t="clear"></button>
+  </div>
+  <div class="row">
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+  </div>
+</header>
+<div id="update" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<p id="status" role="status"></p>
+<ul id="errors" role="alert" hidden></ul>
+<main>
+  <section id="start">
+    <div id="hero" aria-hidden="true"></div>
+    <div class="pitch">
+      <h2 data-t="startTitle"></h2>
+      <p data-t="startText"></p>
+      <div class="row"><button type="button" id="example" class="act" data-t="example"></button><button type="button" id="browse" data-t="browse"></button></div>
+      <p class="dim" data-t="privacy"></p>
+    </div>
+  </section>
+  <div id="work" hidden>
+    <section id="run">
+      <div class="tools">
+        <label class="field grow"><span data-t="source"></span><select id="source"></select></label>
+        <label class="field grow" id="fragmentField"><span data-t="fragment"></span><select id="fragment"></select></label>
+        <fieldset class="switch" id="dragField"><legend data-t="drag"></legend>
+          <label><input type="radio" name="drag" value="range" checked><span data-t="dragRange"></span></label><label><input type="radio" name="drag" value="background"><span data-t="dragBack"></span></label></fieldset>
+        <fieldset class="pair" id="timeField"><legend data-t="timeRange"></legend><input type="text" inputmode="decimal" id="from" aria-describedby="scans"><span data-t="to"></span><input type="text" inputmode="decimal" id="until"></fieldset>
+        <button type="button" id="noBack" data-t="noBack"></button>
+        <button type="button" id="zoomTime"></button>
+      </div>
+      <div id="total"><div id="totalChart"></div><div id="totalBand" class="band" hidden></div></div>
+      <p id="scans" class="dim"></p>
+    </section>
+    <section id="spectrum">
+      <div class="tools">
+        <fieldset class="pair"><legend data-t="massRange"></legend><input type="text" inputmode="decimal" id="low"><span data-t="to"></span><input type="text" inputmode="decimal" id="high"></fieldset>
+        <button type="button" id="whole" data-t="whole"></button>
+        <button type="button" id="figure" class="act" data-t="figure"></button>
+        <button type="button" id="saveMsp" data-t="saveMsp"></button>
+      </div>
+      <div id="plot"><div id="chart"></div><div id="band" class="band" hidden></div><div id="tip" hidden></div></div>
+      <label class="field"><span data-t="same"></span><select id="same"></select></label>
+      <p id="credit" class="dim"></p>
+    </section>
+    <section id="hits">
+      <h2 id="hitsTitle"></h2>
+      <div class="tools">
+        <label class="field grow"><span data-t="find"></span><input type="search" id="find" autocomplete="off"></label>
+        <label class="field"><span data-t="kind"></span><select id="kind"></select></label>
+        <label class="field"><span data-t="by"></span><select id="by"></select></label>
+        <label class="field short ei"><span data-t="lowest"></span><input type="text" inputmode="decimal" id="lowest"></label>
+        <label class="field short ms2"><span data-t="precursor"></span><input type="text" inputmode="decimal" id="precursor"></label>
+        <label class="field short ms2"><span data-t="tol"></span><input type="text" inputmode="decimal" id="tol"></label>
+        <label class="field ms2"><span data-t="unit"></span><select id="unit"><option>Da</option><option>ppm</option></select></label>
+      </div>
+      <p id="found" role="status"></p>
+      <div class="scroll" id="listBox"><table>
+        <thead><tr><th data-t="compound"></th><th class="n" data-t="score"></th><th class="n" data-t="forward"></th><th class="n" data-t="reverse"></th></tr></thead>
+        <tbody id="list"></tbody>
+      </table></div>
+      <button type="button" id="saveHits" data-t="saveHits"></button>
+      <p class="dim" data-t="hitsNote"></p>
+    </section>
+  </div>
+  <section id="shelf">
+    <h2 data-t="shelf"></h2>
+    <ul id="libraries"></ul>
+    <label class="file"><span data-t="addLibrary"></span><input type="file" id="addLibrary" multiple></label>
+    <p class="dim" data-t="shelfNote"></p>
+  </section>
+</main>
+<div id="hint" hidden data-t="release"></div>
+<dialog id="paper" aria-labelledby="paperTitle">
+  <h2 id="paperTitle" data-t="paste"></h2>
+  <p data-t="pasteText"></p>
+  <label class="field"><span data-t="pasteName"></span><input type="text" id="pasteName"></label>
+  <label class="field"><span data-t="pastePeaks"></span><textarea id="pastePeaks" rows="10" spellcheck="false" placeholder="91 100&#10;92 60&#10;65 12"></textarea></label>
+  <p id="pasteState" class="warn" role="status"></p>
+  <form method="dialog" class="row"><button type="button" id="pasteGo" class="act" data-t="pasteGo"></button><button data-t="close"></button></form>
+</dialog>
+<dialog id="export" aria-labelledby="exportTitle">
+  <h2 id="exportTitle" data-t="figure"></h2>
+  <div class="export">
+    <div id="preview"></div>
+    <div class="options">
+      <label class="field"><span data-t="figTitle"></span><input type="text" id="figTitle"></label>
+      <div class="row">
+        <label class="field short"><span data-t="figWidth"></span><input type="text" inputmode="decimal" id="figWidth"></label>
+        <label class="field short"><span data-t="figHeight"></span><input type="text" inputmode="decimal" id="figHeight"></label>
+        <label class="field short"><span data-t="figFont"></span><input type="text" inputmode="decimal" id="figFont"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="figBw"><span data-t="figBw"></span></label>
+      <label class="check"><input type="checkbox" id="figCredit"><span data-t="figCredit"></span></label>
+      <div class="row"><button type="button" id="savePng" class="act" data-t="savePng"></button><button type="button" id="saveSvg" data-t="saveSvg"></button><button type="button" id="copyPng" data-t="copyPng"></button></div>
+      <p id="exportState" role="status"></p>
+    </div>
+  </div>
+  <form method="dialog"><button data-t="close"></button></form>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <h3 data-t="useTitle"></h3><ul id="use"></ul>
+  <h3 data-t="scoreTitle"></h3><ul id="scoring"></ul>
+  <h3 data-t="filesTitle"></h3><ul id="kinds"></ul>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <label class="field"><span data-t="theme"></span><select id="theme"></select></label>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+<script src="tool.js"></script>
+<script src="kit-text.js"></script>
+<script src="kit.js"></script>
+<script src="library.js"></script>
+<script src="libraries.js"></script>
+<script src="spectra.js"></script>
+<script src="read.js"></script>
+<script src="scans.js"></script>
+<script src="match.js"></script>
+<script src="figure.js"></script>
+<script src="example.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

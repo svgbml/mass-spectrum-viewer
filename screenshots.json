@@ -1,0 +1,8 @@
+{
+  "build": "node build.js",
+  "page": "dist/Mass-Spectrum-Viewer.html",
+  "dark": true,
+  "shots": [
+    { "name": "overview", "alt": "Het voorbeeld in Massaspectrumviewer", "steps": [{ "click": "#example" }] }
+  ]
+}
