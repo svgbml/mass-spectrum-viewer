@@ -6,6 +6,8 @@ Bekijkt massaspectra uit GC-MS en LC-MS en zoekt welke spectra uit open biblioth
 
 <!-- screenshots:start -->
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png"><img src="docs/screenshots/overview.png" alt="Het voorbeeld in Massaspectrumviewer" width="1200"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/practice-dark.png"><img src="docs/screenshots/practice.png" alt="Oefenen met een onbekende stof" width="1200"></picture>
 <!-- screenshots:end -->
 
 ## Gebruiken
