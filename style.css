@@ -44,8 +44,9 @@ fieldset { border:0; margin:0; padding:0; min-width:0 }
 .switch label { display:inline-block; position:relative; cursor:pointer }
 .switch input { position:absolute; opacity:0 }
 .switch span { display:inline-block; min-height:36px; padding:.4rem .7rem; border:1px solid var(--rule); background:var(--sheet) }
+.switch label + label span { border-left:0 }
 .switch label:first-of-type span { border-radius:3px 0 0 3px }
-.switch label:last-of-type span { border-radius:0 3px 3px 0; border-left:0 }
+.switch label:last-of-type span { border-radius:0 3px 3px 0 }
 .switch input:checked + span { background:var(--ink); color:var(--sheet); border-color:var(--ink) }
 .switch input:focus-visible + span { outline:3px solid light-dark(#0a4fa880,#7db4ff99) }
 .tools { display:flex; flex-wrap:wrap; gap:.55rem .8rem; align-items:end; padding-bottom:.7rem }
@@ -60,16 +61,35 @@ header .open { flex:1 }
 #start { background:var(--sheet); display:grid; grid-template-columns:minmax(0,1.5fr) minmax(18rem,1fr); gap:1.5rem clamp(1.5rem,4vw,4rem); align-items:center; padding:clamp(1rem,3vw,2.5rem) }
 #start h2 { font-size:clamp(1.9rem,3.6vw,3rem) }
 .pitch { display:grid; gap:1.1rem }
-#hero svg, #chart svg, #totalChart svg, #preview svg { display:block; width:100%; height:auto }
+#hero svg, #chart svg, #drillChart svg, #totalChart svg, #preview svg { display:block; width:100%; height:auto }
 
 #work { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(20rem,1fr); grid-template-areas:"run hits" "spectrum hits"; grid-template-rows:auto 1fr; gap:1px; background:var(--rule); border-block:1px solid var(--rule) }
 #work section { background:var(--sheet); padding:.9rem 1rem; min-width:0 }
 #run { grid-area:run } #spectrum { grid-area:spectrum } #hits { grid-area:hits }
-#total, #plot { position:relative; touch-action:pan-y; user-select:none; cursor:crosshair }
+#total, #plot, #drillPlot { position:relative; touch-action:pan-y; user-select:none; cursor:crosshair }
 .band { position:absolute; top:0; bottom:0; background:var(--wash); pointer-events:none }
-#tip { position:absolute; pointer-events:none; background:var(--ink); color:var(--sheet); padding:.25rem .55rem; border-radius:3px; font-size:.88rem; white-space:pre-line; max-width:15rem }
+.tip { position:absolute; pointer-events:none; background:var(--ink); color:var(--sheet); padding:.25rem .55rem; border-radius:3px; font-size:.88rem; white-space:pre-line; max-width:15rem }
 #spectrum > .field { margin-top:.5rem }
 #credit { margin-top:.4rem; overflow-wrap:anywhere }
+
+#drill { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(20rem,1fr); gap:1px; background:var(--rule); border-block:1px solid var(--rule) }
+#drill > div { background:var(--sheet); padding:.9rem 1rem; min-width:0 }
+#drillRight { display:grid; gap:.7rem; align-content:start }
+#drillRight .tools { padding:0 }
+#drillCredit { margin-top:.6rem; white-space:pre-line; overflow-wrap:anywhere }
+#told { display:grid; gap:.7rem }
+#told section { border-left:3px solid var(--rule); padding-left:.8rem; display:grid; gap:.45rem }
+#ask { display:grid; gap:.6rem }
+#drillRight h3 { margin:0 }
+#ask form { align-items:end }
+.good, .bad { padding:.05rem .45rem; border-radius:3px }
+.good { background:light-dark(#dcefe0,#173323); color:light-dark(#17502a,#a5dfb8) }
+.bad { background:var(--warn-wash); color:var(--warn) }
+.options { display:flex; flex-wrap:wrap; gap:.45rem }
+.options.one { display:grid }
+.options.one button { display:flex; justify-content:space-between; gap:1rem; text-align:left }
+sub { font-size:.72em; line-height:0 }
+.parts { width:auto } .parts tbody tr { cursor:auto } .parts tbody tr:hover { background:none }
 
 #hits { display:grid; align-content:start; gap:.4rem }
 #hits .tools { padding-bottom:.2rem }
@@ -106,12 +126,12 @@ dialog li { margin:.25rem 0; max-width:75ch }
 #export { max-width:min(76rem,96vw) }
 .export { display:grid; grid-template-columns:minmax(0,1fr) 18rem; gap:1.2rem; margin-top:.8rem }
 #preview { background:#fff; border:1px solid var(--rule); align-self:start }
-.options { display:grid; gap:.7rem; align-content:start }
-.options .short { width:5rem }
+.export .options { display:grid; gap:.7rem; align-content:start }
+.export .short { width:5rem }
 
 @media (max-width:900px) {
   #work { grid-template-columns:minmax(0,1fr); grid-template-areas:"run" "spectrum" "hits"; grid-template-rows:none }
-  #start, .export { grid-template-columns:minmax(0,1fr) }
+  #start, .export, #drill { grid-template-columns:minmax(0,1fr) }
   .pitch { order:-1 }
 }
 @media (pointer:coarse) { button, .file, select, input[type=text], input[type=search], .switch span { min-height:44px } .switch span { padding-top:.6rem } tbody button { all:unset } }

@@ -24,13 +24,26 @@ Installeren is niet nodig. Op het startscherm staat een verzonnen voorbeeld.
 - EI-spectra (GC-MS) en MS/MS-spectra (LC-MS) vergelijken met alle bibliotheken die aanstaan.
 - Een stof opzoeken op naam, formule of CAS-nummer.
 - Een spectrum plakken als lijst met m/z en intensiteit.
+- Oefenen met onbekende stoffen, zie hieronder.
 - De figuur opslaan als PNG (300 dpi) of SVG, de lijst als CSV en het spectrum als MSP.
+
+## Oefenen
+
+Met *Oefenen* krijg je een gemeten spectrum zonder naam. Er zijn drie niveaus:
+
+1. **Begin:** zoek het molecuulion, bepaal of er chloor of broom in zit en kies uit vier stoffen die sterk verschillen.
+2. **Lastiger:** dezelfde vragen, maar de keuzes liggen in massa of halogenen dicht bij elkaar.
+3. **Zoeklijst:** beoordeel de resultaten van een echte zoekactie. In ongeveer de helft van de gevallen staat de stof er niet bij.
+
+Na elk antwoord zie je waarom het goed of fout is, met de gemeten en verwachte hoogte van M+2 en M+4. De oefenset heeft 55 bekende stoffen, zoals oplosmiddelen, pesticiden, weekmakers en cafeïne. Bij die stoffen staan ook de belangrijkste fragmenten; die zijn afgeleid uit massa en formule. Met een eigen bibliotheek, zoals SWGDRUG, oefen je met drugs. De namen in zo'n bibliotheek zijn niet nagekeken.
+
+Een vraag komt alleen als het spectrum het antwoord laat zien. Bij de zoeklijst geeft het molecuulion de doorslag. De isotopen zijn berekend met de waarden van NIST voor [chloor](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ele=Cl) en [broom](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ele=Br). De grenzen voor *te zien* (2% van de hoogste piek) en *niet te zien* (0,5%) zijn eigen keuzes.
 
 ## Bibliotheken
 
 | Bibliotheek | Spectra | Licentie |
 | --- | --- | --- |
-| MassBank EI, zit in het programma | 1.964 | CC BY en CC BY-SA |
+| MassBank EI, zit in het programma | 1.963 | CC BY en CC BY-SA |
 | MassBank EI, NC | 11.620 | CC BY-NC-SA, alleen niet-commercieel |
 | MassBank MS/MS | 94.774 | CC0, CC BY, CC BY-SA, dl-de/by-2-0 |
 
@@ -78,7 +91,7 @@ Getest met openbare bestanden: runs van Agilent (`.ms`), AIA en mzML met curves,
 
 ## Voor ontwikkelaars
 
-Geschreven in JavaScript als één HTML-bestand, omdat het dan zonder installatie opent en bestanden de computer niet verlaten. Er zijn geen dependencies. `read.js` leest de bestanden (deels uit [chromatogram-viewer](https://github.com/svgbml/chromatogram-viewer)), `spectra.js` tekstformaten, `scans.js` maakt een spectrum uit een run, `library.js` bewaart bibliotheken, `match.js` vergelijkt, `figure.js` tekent, `app.js` is de interface, `text.js` bevat de teksten en `example.js` de verzonnen run. `massbank.js` maakt de bibliotheken en `libraries.js`. De bestanden die met `kit` beginnen zijn in elke tool uit [tool-starter](https://github.com/svgbml/tool-starter) hetzelfde.
+Geschreven in JavaScript als één HTML-bestand, omdat het dan zonder installatie opent en bestanden de computer niet verlaten. Er zijn geen dependencies. `read.js` leest de bestanden (deels uit [chromatogram-viewer](https://github.com/svgbml/chromatogram-viewer)), `spectra.js` tekstformaten, `scans.js` maakt een spectrum uit een run, `library.js` bewaart bibliotheken, `match.js` vergelijkt, `figure.js` tekent, `app.js` is de interface, `text.js` bevat de teksten en `example.js` de verzonnen run. `practice.js` kiest de oefeningen en `drill.js` toont ze. `massbank.js` maakt de bibliotheken en `libraries.js`. De bestanden die met `kit` beginnen zijn in elke tool uit [tool-starter](https://github.com/svgbml/tool-starter) hetzelfde.
 
 ```
 node --test       # tests
