@@ -9,6 +9,8 @@ const { massbank } = require('./spectra.js');
 const [dir, version] = process.argv.slice(2);
 if (!dir || !version) { console.error('Usage: node massbank.js <MassBank-data folder> <version or date>'); process.exit(1); }
 const OPEN = new Set(['CC0', 'CC BY', 'CC BY-SA', 'dl-de/by-2-0']), CLOSED = new Set(['CC BY-NC', 'CC BY-NC-SA']);
+// Wrong in the source: the record of p,p'-DDD has the peaks of ametryn (MSJ01077), seen on 2026-12-28.
+const WRONG = new Set(['MSBNK-MSSJ-MSJ01049']);
 const ei = [], eiNc = [], ms2 = [];
 let left = 0;
 for (const who of fs.readdirSync(dir).sort()) {
@@ -16,7 +18,7 @@ for (const who of fs.readdirSync(dir).sort()) {
   for (const f of fs.readdirSync(path.join(dir, who)).sort()) {
     if (!f.startsWith('MSBNK') || !f.endsWith('.txt')) continue;
     const [s] = massbank(fs.readFileSync(path.join(dir, who, f), 'utf8'));
-    const list = !s ? null : s.kind === 'ei' ? (OPEN.has(s.licence) ? ei : CLOSED.has(s.licence) ? eiNc : null) : s.kind === 'ms2' && OPEN.has(s.licence) && s.precursor ? ms2 : null;
+    const list = !s || WRONG.has(s.id) ? null : s.kind === 'ei' ? (OPEN.has(s.licence) ? ei : CLOSED.has(s.licence) ? eiNc : null) : s.kind === 'ms2' && OPEN.has(s.licence) && s.precursor ? ms2 : null;
     if (list) list.push(s); else left++;
   }
 }

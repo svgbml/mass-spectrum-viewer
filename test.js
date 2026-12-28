@@ -7,7 +7,8 @@ const TOOL = require('./tool.js');
 globalThis.Library = require('./library.js');
 globalThis.Spectra = require('./spectra.js');
 for (const f of ['kit-text', 'kit', 'libraries', 'read', 'scans', 'figure', 'example', 'text']) require(`./${f}.js`);
-const Match = require('./match.js');
+const Match = globalThis.Match = require('./match.js');
+require('./practice.js');
 const read = (f) => fs.readFileSync(`${__dirname}/${f}`, 'utf8');
 const bytes = (s) => new TextEncoder().encode(s);
 const close = (a, b, d = 1e-6) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
@@ -133,6 +134,49 @@ test('the example run gives its own compounds back', async () => {
   const names = Example.peaks.map(([id, t]) => { const s = Scans.spectrum(run, [t - 0.02, t + 0.02], [5.5, 6.5]), h = Match.search(s, [lib], { kind: 'ei' }).hits[0]; return [h.lib.meta.key[h.i], lib.meta.key[lib.meta.id.indexOf(id)]]; });
   for (const [found, real] of names) assert.equal(found, real);
 });
+test('practice: isotopes, molecular ion and formulas', () => {
+  assert.deepEqual(Practice.parse('C2HCl3'), { C: 2, H: 1, Cl: 3 });
+  assert.equal(Practice.parse('C4H12Si'), null);
+  Practice.pattern({ Cl: 2 }).forEach((v, i) => close(v, [1, 0.64, 0.102][i], 0.005));
+  Practice.pattern({ Br: 1, Cl: 1 }).forEach((v, i) => close(v, [1, 1.293, 0.311][i], 0.005));
+  const s = (...p) => ({ mz: p.map((x) => x[0]), int: p.map((x) => x[1]) });
+  const a = Practice.look(s([77, 60], [112, 100], [114, 32]), 'C6H5Cl');
+  assert.deepEqual([a.m, a.seen, a.fits, a.halogens], [112, 'yes', true, 'cl1']);
+  assert.equal(Practice.look(s([77, 60], [112, 100], [114, 98]), 'C6H5Cl').fits, false);
+  assert.equal(Practice.look(s([117, 100], [119, 98]), 'CCl4').seen, 'no');
+  assert.equal(Practice.look(s([77, 60], [112, 100], [180, 30]), 'C6H5Cl').seen, 'unclear'); // peaks above the molecule: another compound
+});
+test('practice set: every fragment fits the formula, has the right mass and is in the measured spectrum', async () => {
+  const set = Practice.pool.set(await built);
+  assert.equal(set.length, Practice.SET.length);
+  for (const x of set) for (const p of x.parts) {
+    const f = Practice.parse(p), m = Practice.mass(f), i = x.bin.m.indexOf(m);
+    assert.ok(Object.entries(f).every(([e, n]) => n <= x.see.f[e]), `${x.name} ${p}`);
+    assert.ok(i >= 0 && x.bin.v[i] >= 0.03 * Math.max(...x.bin.v), `${x.name} ${p}`);
+  }
+});
+test('practice: one right answer, and a hit list that the molecular ion decides', async () => {
+  const lib = await built, set = Practice.pool.set(lib);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (let k = 0; k < 200; k++) {
+    const q = Practice.read(set, 1 + k % 2, rnd);
+    assert.equal(q.options.length, 4);
+    assert.equal(q.options.filter((o) => o === q.x).length, 1);
+    assert.equal(new Set(q.options.map((o) => o.formula)).size, 4);
+    if (q.x.see.seen === 'unclear') assert.ok(!q.steps.includes('ion'));
+  }
+  const all = Practice.pool.library(lib), had = { true: 0, false: 0 };
+  for (let k = 0; k < 24; k++) {
+    const q = Practice.judge(all, [lib], rnd, all.slice(0, 40), 200);
+    assert.ok(q);
+    had[q.present]++;
+    assert.equal(q.options.filter((o) => o.right).length, q.present ? 1 : 0);
+    assert.ok(!q.options.some((o) => o.lib === q.x.lib && o.i === q.x.i)); // never the unknown itself
+    if (!q.present) assert.ok(q.options.every((o) => o.m !== q.x.see.m));
+  }
+  assert.ok(had.true > 3 && had.false > 3);
+});
 test('the drawing labels the highest peak on both sides and escapes names', () => {
   const s = (name) => ({ name, mz: [153, 154, 155], int: [40, 999, 13], shared: [true, true, false] });
   const { svg } = Figure.mirror(s('<b>'), s('A name that is much longer than the peak and hangs over it'), { W: 600, H: 400, font: 12, line: 1, labels: 10, from: 30, to: 160, number: (v, d) => v.toFixed(d), massDigits: [0, 0], xTitle: 'm/z', yTitle: '%', family: 'Arial' });
@@ -159,13 +203,13 @@ test('Dutch and English have the same texts, and every text that is used exists'
       assert.equal(Array.isArray(T.nl[k]) && T.nl[k].length, Array.isArray(T.en[k]) && T.en[k].length, k);
     }
   }
-  const source = read('index.html') + read('app.js') + read('kit.js');
+  const source = read('index.html') + read('app.js') + read('drill.js') + read('run.js') + read('kit.js');
   for (const [, k] of source.matchAll(/(?:data-t="|\bt\(')(\w+)["']/g)) if (!k.endsWith('_')) assert.ok(k in TEXT.nl || k in KIT_TEXT.nl, k);
 });
 
 test('every element that the code asks for is on the page', () => {
   const html = read('index.html');
-  for (const [, id] of (read('app.js') + read('kit.js')).matchAll(/\$\('([\w-]+)'\)/g)) assert.ok(html.includes(`id="${id}"`), id);
+  for (const [, id] of (read('app.js') + read('drill.js') + read('run.js') + read('kit.js')).matchAll(/\$\('([\w-]+)'\)/g)) assert.ok(html.includes(`id="${id}"`), id);
 });
 
 test('the build is one file that loads nothing from elsewhere', () => {

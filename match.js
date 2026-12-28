@@ -63,7 +63,7 @@ const Match = (() => {
   }
   const tolerance = (o) => (o.unit === 'ppm' ? (mz) => mz * o.tol / 1e6 : () => o.tol);
 
-  // o: { kind, low, tol, unit, precursor, precursorTol, polarity, only, at, most }   only: compounds, at: one spectrum
+  // o: { kind, low, tol, unit, precursor, precursorTol, polarity, only, at, skip, most }   only: compounds, at: one spectrum, skip(lib, i): leave out
   // Returns the best spectrum of each compound, best first by o.by, with the number of its spectra that were compared.
   function search(q, libs, o) {
     const best = new Map(), tol = o.kind === 'ms2' && tolerance(o), near = o.precursor ? (o.unit === 'ppm' ? o.precursor * o.tol / 1e6 : o.tol) : 0;
@@ -76,7 +76,7 @@ const Match = (() => {
     }
     for (const lib of libs) {
       for (let i = 0; i < lib.n; i++) {
-        if (lib.meta.kind[i] !== o.kind || (o.at !== undefined && i !== o.at) || (o.only && !o.only.has(lib.meta.key[i] || lib.meta.name[i].toLowerCase()))) continue;
+        if (lib.meta.kind[i] !== o.kind || o.skip?.(lib, i) || (o.at !== undefined && i !== o.at) || (o.only && !o.only.has(lib.meta.key[i] || lib.meta.name[i].toLowerCase()))) continue;
         const from = lib.start[i], to = lib.start[i + 1];
         let s;
         if (o.kind === 'ei') {

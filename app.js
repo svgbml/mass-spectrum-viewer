@@ -101,6 +101,7 @@ async function open(list, asLibrary = false) {
   if (sources.length > before) choose(sources[before]); else look();
 }
 function choose(s) {
+  drill.on = false;
   source = s; mass = null; search = ''; $('find').value = '';
   const q = measured();
   if (q) { ask.kind = q.kind === 'ms2' ? 'ms2' : 'ei'; ask.precursor = q.precursor; }
@@ -254,13 +255,14 @@ function renderList() {
 }
 function render() {
   const working = sources.length > 0 || browsing;
-  $('start').hidden = working; $('work').hidden = !working;
+  $('start').hidden = working || drill.on; $('work').hidden = !working || drill.on;
   $('clear').disabled = !working && !errors.length;
-  $('status').textContent = message ? t(...message) : '';
+  $('status').textContent = message && !(drill.on && message[0] === 'exampleOpen') ? t(...message) : '';
   $('errors').hidden = !errors.length;
   $('errors').replaceChildren(...errors.map(([name, k]) => el('li', {}, `${name}: ${t(k)}`)));
-  for (const [id, key] of [['use', 'use'], ['scoring', 'scoring'], ['kinds', 'kinds']]) $(id).replaceChildren(...TEXT[lang][key].map((x) => el('li', {}, x)));
-  renderShelf();
+  for (const [id, key] of [['use', 'use'], ['scoring', 'scoring'], ['kinds', 'kinds'], ['practising', 'practising']]) $(id).replaceChildren(...TEXT[lang][key].map((x) => el('li', {}, x)));
+  renderShelf(); renderDrill();
+  if (drill.on) return;
   if (!working) { drawHero(); return; }
   fill('source', sources.map((s, i) => [i, s.run ? s.run.name : s.spectrum.name || s.file]), sources.indexOf(source));
   $('source').parentElement.hidden = sources.length < 2;
@@ -315,20 +317,25 @@ $('zoomTime').onclick = () => {
 draggable('plot', 'band', (a, b) => { mass = [drawn.toMass(a), drawn.toMass(b)]; if (mass[1] - mass[0] < 1) mass = null; $('tip').hidden = true; drawChart(); }, () => {});
 $('whole').onclick = () => { mass = null; drawChart(); };
 for (const id of ['low', 'high']) $(id).onchange = () => { const a = decimal($('low').value), b = decimal($('high').value); if (a !== null && b !== null && b > a) mass = [a, b]; drawChart(); };
-$('plot').addEventListener('pointermove', (e) => {
-  if (!drawn || e.buttons) return;
-  const r = $('plot').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, part = !drawn.layers.down || y < drawn.zero ? 'up' : 'down';
-  let best = null;
-  for (const s of drawn.spots) if (s.part === part && Math.abs(s.x - x) < 9 && (!best || Math.abs(s.x - x) < Math.abs(best.x - x) - 0.4 || (Math.abs(Math.abs(s.x - x) - Math.abs(best.x - x)) <= 0.4 && Math.abs(s.y - drawn.zero) > Math.abs(best.y - drawn.zero)))) best = s;
-  $('tip').hidden = !best;
-  if (!best) return;
-  const s = drawn.layers[part], top = s.int.reduce((p, q) => Math.max(p, q), 0), lines = [`m/z ${fixed(s.mz[best.i], exact(s) ? 4 : s.whole ? 1 : 0)}`, `${fixed(s.int[best.i] / top * 100, 1)}%`];
-  if (s.precursor && s.precursor - s.mz[best.i] > 0.5) lines.push(t('loss', { v: fixed(s.precursor - s.mz[best.i], 4) }));
-  $('tip').textContent = lines.join('\n');
-  $('tip').style.left = `${Math.min(best.x + 12, r.width - $('tip').offsetWidth - 4)}px`;
-  $('tip').style.top = `${Math.max(4, Math.min(y - 20, r.height - 80))}px`;
-});
-$('plot').addEventListener('pointerleave', () => { $('tip').hidden = true; });
+// Pointing at a peak shows its mass and height. get() gives the drawing, with the spectra in .layers.
+function tips(box, tip, get) {
+  $(box).addEventListener('pointermove', (e) => {
+    const drawn = get();
+    if (!drawn || e.buttons) return;
+    const r = $(box).getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, part = !drawn.layers.down || y < drawn.zero ? 'up' : 'down';
+    let best = null;
+    for (const s of drawn.spots) if (s.part === part && Math.abs(s.x - x) < 9 && (!best || Math.abs(s.x - x) < Math.abs(best.x - x) - 0.4 || (Math.abs(Math.abs(s.x - x) - Math.abs(best.x - x)) <= 0.4 && Math.abs(s.y - drawn.zero) > Math.abs(best.y - drawn.zero)))) best = s;
+    $(tip).hidden = !best;
+    if (!best) return;
+    const s = drawn.layers[part], top = s.int.reduce((p, q) => Math.max(p, q), 0), lines = [`m/z ${fixed(s.mz[best.i], exact(s) ? 4 : s.whole ? 1 : 0)}`, `${fixed(s.int[best.i] / top * 100, 1)}%`];
+    if (s.precursor && s.precursor - s.mz[best.i] > 0.5) lines.push(t('loss', { v: fixed(s.precursor - s.mz[best.i], 4) }));
+    $(tip).textContent = lines.join('\n');
+    $(tip).style.left = `${Math.min(best.x + 12, r.width - $(tip).offsetWidth - 4)}px`;
+    $(tip).style.top = `${Math.max(4, Math.min(y - 20, r.height - 80))}px`;
+  });
+  $(box).addEventListener('pointerleave', () => { $(tip).hidden = true; });
+}
+tips('plot', 'tip', () => drawn);
 
 // ---------- pasting ----------
 $('paste').onclick = () => { $('pasteState').textContent = ''; $('paper').showModal(); };
@@ -385,10 +392,3 @@ $('saveSvg').onclick = () => { const name = `${t('outFigure')}.svg`; download(na
 $('copyPng').onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]); $('exportState').textContent = t('copied'); } catch { $('exportState').textContent = t('copyFail'); } };
 
 $('example').onclick = async () => { while (!shelf.length) await pause(); addRun(Example.run(shelf[0].lib, t('exampleName')), { example: true }); message = ['exampleOpen']; choose(sources[0]); };
-onFiles((files) => { closed = true; return open(files, files.every((f) => /\.mslib$/i.test(f.name))); });
-start();
-$('theme').addEventListener('change', render); // after kit.js has set the theme
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
-let resizing = 0;
-addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (sources.length || browsing) { drawTotal(); drawChart(); } else drawHero(); }, 150); });
-loadLibraries();

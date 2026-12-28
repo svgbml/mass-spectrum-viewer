@@ -3,6 +3,7 @@
   "page": "dist/Mass-Spectrum-Viewer.html",
   "dark": true,
   "shots": [
-    { "name": "overview", "alt": "Het voorbeeld in Massaspectrumviewer", "steps": [{ "click": "#example" }] }
+    { "name": "overview", "alt": "Het voorbeeld in Massaspectrumviewer", "steps": [{ "click": "#example" }] },
+    { "name": "practice", "alt": "Oefenen met een onbekende stof", "steps": [{ "click": "#practice" }] }
   ]
 }
