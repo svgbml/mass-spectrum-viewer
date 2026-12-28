@@ -119,6 +119,7 @@ function renderDrill() {
   renderAsk();
   const s = drill.score[drill.level];
   $('drillScore').textContent = s ? t('drillScore', { good: num(s.good), n: num(s.n) }) : '';
+  showProgress($('drillScore').parentElement, [1, 2, 3].filter((l) => drill.score[l]).map((l) => [...['nl', 'en'].map((x) => `${TEXT[x].level} ${l}: ${TEXT[x][`levelName${l}`]}`), drill.score[l].good, drill.score[l].n]));
   $('drillNext').hidden = !drillDone();
   drawDrill();
 }
